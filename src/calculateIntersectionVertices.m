@@ -29,11 +29,11 @@ if find(tmp>0)
 end
 
 %calculate hyper-planes in Hessian form
-M = M./repmat(sqrt(sum(M(:,1:end-1).^2,2)),1,size(M,2));
+M = M ./ sqrt(sum(M(:, 1:end-1).^2, 2));
 %move interior point
 M(:,end) = M(:,end)+M(:,1:end-1)*intPoint;
 %calculate dual representation
-Dual = M(:,1:end-1)./repmat(M(:,end),1,size(M,2)-1);
+Dual = M(:, 1:end-1) ./ M(:, end);
 %convex hull in dual space
 if size(Dual,2)>1
     idx = convhulln(Dual);
@@ -44,5 +44,5 @@ end
 faces = calculate_faces(Dual,idx);
 %the faces returned are already vertices (translated) in primal, see calculate_faces
 %move back interior point
-vertices = faces + repmat(intPoint',size(faces,1),1);
+vertices = faces + intPoint';
 end
