@@ -14,10 +14,10 @@ function [k,b]=objectColSol_sphericalSampling(sensors,num,rngset,orth_flag)
 
 %Michal Mackiewicz, Graham Finlayson, University of East Anglia, 2016-2021
 
-function r=sphsampn(N,nm,rngset)
-    rng(rngset)
-    r=randn(nm,N);
-    r=r./sqrt(sum(r'.^2)'*ones(1,N));
+function r = sphsampn(N, nm, rngset)
+    rng(rngset);
+    r = randn(nm, N);
+    r = r ./ vecnorm(r, 2, 2);
 end
 
 [~, b] = size(sensors);
@@ -28,21 +28,23 @@ s = diag(diag(s));
 k=sphsampn(b,num,rngset);
 
 if orth_flag
-    k = k*inv(s)*v';
-    k = k./(sqrt(sum(k.^2,2))*ones(1,6));
+    k = k / s * v';
+    k = k ./ vecnorm(k, 2, 2);
 end
 
 %for a very large number of samples, using batches helps with memory
 %problems.
 
-responses=zeros(num,6);
-batchs = 100;
-numb = num/batchs;
+responses = zeros(num, 6);
+batchSz = min(10000, num);
+nBatches = ceil(num / batchSz);
 
-for batch = 1:numb
-        spec=sensors*k(batchs*(batch-1)+1:batchs*batch,:)';
-        spec=spec>0;
-        responses(batchs*(batch-1)+1:batchs*batch,:)=spec'*sensors;
+for batch = 1:nBatches
+    i1 = (batch - 1) * batchSz + 1;
+    i2 = min(batch * batchSz, num);
+    spec = sensors * k(i1:i2, :)';
+    spec = spec > 0;
+    responses(i1:i2, :) = spec' * sensors;
 end
 
 b = sum(k.*responses,2);
